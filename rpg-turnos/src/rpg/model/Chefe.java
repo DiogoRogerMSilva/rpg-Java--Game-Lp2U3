@@ -23,15 +23,15 @@ public class Chefe extends Inimigo {
     public String executarTurno(Heroi alvo, Random rnd) {
         turnos++;
         StringBuilder sb = new StringBuilder();
-        if (!furia && getVida() * 100 < getVidaMax() * 30) {
+        if (!furia && (long) getVida() * 100 < (long) getVidaMax() * 30) {
             furia = true;
             sb.append(getNome()).append(" entra em FÚRIA! ");
         }
         if (turnos % 3 == 0) {
             int dano = (int) ((calcularDanoAtaque() + danoEspecial) * 1.2);
-            int causado = alvo.receberDano(dano, Elemento.FOGO);
+            int causado = alvo.receberDano(dano, getElemento());
             return sb.append(getNome()).append(" libera seu ataque especial e causa ")
-                    .append(causado).append(" de dano (FOGO)!").toString();
+                    .append(causado).append(" de dano (").append(getElemento()).append(")!").toString();
         }
         return sb.append(super.executarTurno(alvo, rnd)).toString();
     }

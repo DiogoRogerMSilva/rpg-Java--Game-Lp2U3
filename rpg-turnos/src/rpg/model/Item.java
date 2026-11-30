@@ -1,5 +1,7 @@
 package rpg.model;
 
+import java.util.Locale;
+import java.util.Objects;
 import rpg.exception.DadoInvalidoException;
 import rpg.exception.RpgException;
 import rpg.util.Validador;
@@ -33,6 +35,19 @@ public abstract class Item {
 
     public void setPreco(int novoPreco) throws DadoInvalidoException {
         this.preco = Validador.naoNegativo(novoPreco, "Preço");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Item outro = (Item) o;
+        return Objects.equals(nome.toLowerCase(Locale.ROOT), outro.nome.toLowerCase(Locale.ROOT));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getClass(), nome.toLowerCase(Locale.ROOT));
     }
 
     @Override

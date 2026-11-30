@@ -1,5 +1,7 @@
 package rpg.model;
 
+import java.util.Locale;
+import java.util.Objects;
 import rpg.enums.Elemento;
 import rpg.exception.DadoInvalidoException;
 import rpg.util.Validador;
@@ -33,6 +35,19 @@ public class Magia {
     public int getRecarga() { return recarga; }
     public int getNivelMinimo() { return nivelMinimo; }
     public int getPrecoOuro() { return precoOuro; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Magia)) return false;
+        Magia outra = (Magia) o;
+        return Objects.equals(nome.toLowerCase(Locale.ROOT), outra.nome.toLowerCase(Locale.ROOT));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(nome.toLowerCase(Locale.ROOT));
+    }
 
     @Override
     public String toString() {

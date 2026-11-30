@@ -20,6 +20,9 @@ public class Inimigo extends Personagem {
         this.recompensaOuro = Validador.naoNegativo(recompensaOuro, "Recompensa de ouro");
         this.elemento = elemento;
         this.resistencia = Validador.naoNegativo(resistenciaMagica, "Resistência mágica");
+        if (this.resistencia > 100) {
+            throw new DadoInvalidoException("Resistência mágica não pode ultrapassar 100%.");
+        }
     }
 
     @Override

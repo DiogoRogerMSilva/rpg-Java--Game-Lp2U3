@@ -3,6 +3,7 @@ package rpg.model;
 import java.util.EnumSet;
 import java.util.Set;
 import rpg.enums.TipoArma;
+import rpg.exception.OperacaoInvalidaException;
 import rpg.exception.RpgException;
 
 public class Clerigo extends ClasseRpg {
@@ -20,6 +21,9 @@ public class Clerigo extends ClasseRpg {
 
     @Override
     public String usarHabilidade(Heroi heroi, Personagem alvo) throws RpgException {
+        if (heroi.getVida() >= heroi.getVidaMax()) {
+            throw new OperacaoInvalidaException("A vida já está cheia; habilidade não foi usada.");
+        }
         heroi.gastarMana(getCustoHabilidade());
         int cura = (int) (heroi.getVidaMax() * percentualPrece);
         heroi.curar(cura);

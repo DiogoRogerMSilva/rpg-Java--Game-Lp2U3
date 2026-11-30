@@ -1,5 +1,6 @@
 package rpg.model;
 
+import java.util.Objects;
 import rpg.enums.Elemento;
 import rpg.exception.DadoInvalidoException;
 import rpg.exception.ManaInsuficienteException;
@@ -47,6 +48,7 @@ public abstract class Personagem {
      * @return dano efetivamente causado
      */
     public int receberDano(int dano, Elemento elemento) {
+        Objects.requireNonNull(elemento, "Elemento do dano é obrigatório.");
         int bruto = Math.max(0, dano);
         int reduzido;
         if (elemento == Elemento.FISICO) {

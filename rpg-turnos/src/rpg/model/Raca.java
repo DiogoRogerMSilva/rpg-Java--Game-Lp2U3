@@ -22,6 +22,9 @@ public class Raca {
         this.bonusInteligencia = Validador.naoNegativo(bonusInteligencia, "Bônus de inteligência");
         this.bonusAgilidade = Validador.naoNegativo(bonusAgilidade, "Bônus de agilidade");
         this.resistenciaMagica = Validador.naoNegativo(resistenciaMagica, "Resistência mágica");
+        if (this.resistenciaMagica > 100) {
+            throw new DadoInvalidoException("Resistência mágica não pode ultrapassar 100%.");
+        }
     }
 
     public String getNome() { return nome; }

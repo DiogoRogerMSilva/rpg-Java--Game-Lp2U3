@@ -3,6 +3,7 @@ package rpg.model;
 import java.util.EnumSet;
 import java.util.Set;
 import rpg.enums.TipoArma;
+import rpg.exception.OperacaoInvalidaException;
 import rpg.exception.RpgException;
 
 public class Mago extends ClasseRpg {
@@ -20,6 +21,9 @@ public class Mago extends ClasseRpg {
 
     @Override
     public String usarHabilidade(Heroi heroi, Personagem alvo) throws RpgException {
+        if (heroi.getMana() >= heroi.getManaMax()) {
+            throw new OperacaoInvalidaException("A mana já está cheia; habilidade não foi usada.");
+        }
         int ganho = (int) (heroi.getManaMax() * percentualMeditacao);
         heroi.restaurarMana(ganho);
         return heroi.getNome() + " medita e recupera até " + ganho + " de mana.";
