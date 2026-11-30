@@ -6,7 +6,7 @@
 |---|---|
 | Diogo Roger de Medeiros Silva | 20250041466 |
 | Leonardo Guimarães Castro | 20250049007 |
-| NOME COMPLETO 3 | MATRÍCULA 3 |
+| Leonardo Xavier Cruz Filho | 20250049025 |
 
 **Repositório:** https://github.com/DiogoRogerMSilva/rpg-Java--Game-Lp2U3
 
