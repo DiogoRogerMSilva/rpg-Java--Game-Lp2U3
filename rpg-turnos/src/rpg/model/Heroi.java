@@ -3,8 +3,10 @@ package rpg.model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import rpg.enums.Elemento;
 import rpg.exception.DadoInvalidoException;
 import rpg.exception.EntidadeNaoEncontradaException;
@@ -14,6 +16,7 @@ import rpg.exception.NivelInsuficienteException;
 import rpg.exception.OperacaoInvalidaException;
 import rpg.exception.OuroInsuficienteException;
 import rpg.exception.RpgException;
+import rpg.util.Validador;
 
 /** Personagem controlado pelo jogador. Reúne raça, classe, inventário, equipamentos e magias. */
 public class Heroi extends Personagem {
@@ -29,6 +32,7 @@ public class Heroi extends Personagem {
     private Armadura armadura;
     private final List<Magia> magias = new ArrayList<>();
     private final Map<String, Integer> recargas = new HashMap<>();
+    private final Set<String> recemLancadas = new HashSet<>();
 
     public Heroi(String nome, Usuario dono, Raca raca, ClasseRpg classe) throws DadoInvalidoException {
         super(nome, 1,
@@ -82,7 +86,10 @@ public class Heroi extends Personagem {
             throw new MagiaEmRecargaException(magia.getNome() + " estará disponível em " + restante + " turno(s).");
         }
         gastarMana(magia.getCustoMana());
-        recargas.put(magia.getNome(), magia.getRecarga());
+        if (magia.getRecarga() > 0) {
+            recargas.put(magia.getNome(), magia.getRecarga());
+            recemLancadas.add(magia.getNome());
+        }
         int dano = (int) ((magia.getDanoBase() + getInteligencia()) * classe.getMultiplicadorMagico());
         int causado = alvo.receberDano(dano, magia.getElemento());
         return getNome() + " lança " + magia.getNome() + " e causa " + causado + " de dano (" + magia.getElemento() + ")!";
@@ -91,9 +98,15 @@ public class Heroi extends Personagem {
     /** Chamado ao fim de cada rodada: reduz recargas e regenera um pouco de mana. */
     public void passarTurno() {
         for (Map.Entry<String, Integer> e : recargas.entrySet()) {
+            if (recemLancadas.remove(e.getKey())) continue;
             if (e.getValue() > 0) e.setValue(e.getValue() - 1);
         }
         restaurarMana(2 + getInteligencia() / 5);
+    }
+
+    public void limparRecargas() {
+        recargas.clear();
+        recemLancadas.clear();
     }
 
     public int recargaRestante(Magia magia) { return recargas.getOrDefault(magia.getNome(), 0); }
@@ -171,6 +184,19 @@ public class Heroi extends Personagem {
         this.armadura = nova;
     }
 
+    /** Descarta um item do inventário, desequipando-o se não restar outra cópia. */
+    public void descartarItem(Item item) throws EntidadeNaoEncontradaException {
+        if (!inventario.remover(item)) {
+            throw new EntidadeNaoEncontradaException(item.getNome() + " não está no inventário.");
+        }
+        if (arma != null && arma.equals(item) && !inventario.contem(arma)) {
+            this.arma = null;
+        }
+        if (armadura != null && armadura.equals(item) && !inventario.contem(armadura)) {
+            this.armadura = null;
+        }
+    }
+
     /** Regra: só aprende magia quem tem o nível mínimo e ainda não a conhece. */
     public void aprenderMagia(Magia magia) throws RpgException {
         if (magias.contains(magia)) {
@@ -187,7 +213,7 @@ public class Heroi extends Personagem {
     public void descansar() throws RpgException {
         exigirVivo();
         restaurarTotalmente();
-        recargas.clear();
+        limparRecargas();
     }
 
     /** Regra: só herói morto ressuscita; paga até 20 de ouro por nível e volta com 50% de vida. */
@@ -197,22 +223,49 @@ public class Heroi extends Personagem {
         ouro -= custo;
         definirVida(getVidaMax() / 2);
         definirMana(getManaMax() / 2);
+        limparRecargas();
         return custo;
     }
 
     // ---------- Persistência (usado pelo repositório) ----------
 
-    public void restaurarEstado(int nivelSalvo, int xpSalvo, int ouroSalvo, int vidaSalva, int manaSalva) {
-        while (getNivel() < Math.min(nivelSalvo, NIVEL_MAXIMO)) subirNivel();
-        this.xp = Math.max(0, xpSalvo);
-        this.ouro = Math.max(0, ouroSalvo);
+    public void restaurarEstado(int nivelSalvo, int xpSalvo, int ouroSalvo, int vidaSalva, int manaSalva)
+            throws DadoInvalidoException {
+        if (nivelSalvo < 1 || nivelSalvo > NIVEL_MAXIMO) {
+            throw new DadoInvalidoException("Nível salvo inválido: " + nivelSalvo);
+        }
+        Validador.naoNegativo(xpSalvo, "XP");
+        Validador.naoNegativo(ouroSalvo, "Ouro");
+        while (getNivel() < nivelSalvo) subirNivel();
+        if (vidaSalva < 0 || vidaSalva > getVidaMax()) {
+            throw new DadoInvalidoException("Vida salva inválida: " + vidaSalva);
+        }
+        if (manaSalva < 0 || manaSalva > getManaMax()) {
+            throw new DadoInvalidoException("Mana salva inválida: " + manaSalva);
+        }
+        this.xp = xpSalvo;
+        this.ouro = ouroSalvo;
         definirVida(vidaSalva);
         definirMana(manaSalva);
     }
 
-    public void restaurarEquipados(Arma armaSalva, Armadura armaduraSalva) {
-        this.arma = armaSalva;
-        this.armadura = armaduraSalva;
+    public void restaurarEquipados(Arma armaSalva, Armadura armaduraSalva) throws RpgException {
+        if (armaSalva != null) {
+            if (getNivel() < armaSalva.getNivelMinimo()) {
+                throw new NivelInsuficienteException(armaSalva.getNome() + " exige nível " + armaSalva.getNivelMinimo() + ".");
+            }
+            equiparArma(armaSalva);
+        } else {
+            this.arma = null;
+        }
+        if (armaduraSalva != null) {
+            if (getNivel() < armaduraSalva.getNivelMinimo()) {
+                throw new NivelInsuficienteException(armaduraSalva.getNome() + " exige nível " + armaduraSalva.getNivelMinimo() + ".");
+            }
+            equiparArmadura(armaduraSalva);
+        } else {
+            this.armadura = null;
+        }
     }
 
     public void restaurarMagia(Magia magia) {

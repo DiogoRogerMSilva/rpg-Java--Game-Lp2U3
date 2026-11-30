@@ -37,6 +37,7 @@ public class Batalha {
     }
 
     public void iniciar() throws TransicaoInvalidaException {
+        heroi.limparRecargas();
         mudarEstado(EstadoBatalha.TURNO_HEROI);
         log.add("Batalha iniciada: " + heroi.getNome() + " vs " + inimigo.getNome() + "!");
     }
@@ -123,6 +124,7 @@ public class Batalha {
     private void mudarEstado(EstadoBatalha novo) throws TransicaoInvalidaException {
         if (!estado.podeIrPara(novo)) throw new TransicaoInvalidaException(estado, novo);
         estado = novo;
+        if (novo.isFinal()) heroi.limparRecargas();
     }
 
     private void exigirTurnoDoHeroi() throws TransicaoInvalidaException {
