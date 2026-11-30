@@ -1,6 +1,9 @@
 # Diagramas UML
 
-Diagramas em Mermaid (o GitHub mostra como imagem). Legenda das relações:
+Diagramas em Mermaid (o GitHub mostra como imagem). Versões em PNG, para slides ou impressão, ficam nesta mesma pasta:
+[domínio](diagrama-1-dominio.png), [exceções](diagrama-2-excecoes.png), [camadas](diagrama-3-camadas.png) e [estados da batalha](diagrama-4-estados-batalha.png).
+
+Legenda das relações:
 
 | Símbolo | Relação |
 |---|---|

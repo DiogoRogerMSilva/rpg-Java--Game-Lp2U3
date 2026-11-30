@@ -50,7 +50,7 @@ Qualquer pessoa pode criar uma conta de **JOGADOR** pelo menu inicial.
 | `controller` | Menus de console (`JogoController`) |
 | `util` | `Validador` (validações de tipo de dado) |
 
-Diagramas UML: [`rpg-turnos/docs/diagrama-classes.md`](rpg-turnos/docs/diagrama-classes.md) (domínio, camadas e máquina de estados).
+Diagramas UML: [`rpg-turnos/docs/diagrama-classes.md`](rpg-turnos/docs/diagrama-classes.md) (domínio, exceções, camadas e máquina de estados), também em PNG na mesma pasta.
 
 ## Atendimento aos requisitos
 
@@ -226,6 +226,6 @@ README.md
 rpg-turnos/
 ├─ src/rpg/{model,enums,exception,service,repository,controller,util}, Main.java
 ├─ test/rpg/TestesDeRegras.java
-├─ docs/diagrama-classes.md
+├─ docs/diagrama-classes.md  (+ diagrama-*.png)
 └─ compilar.sh  jogar.sh  testar.sh
 ```
