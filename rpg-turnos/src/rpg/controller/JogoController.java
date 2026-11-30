@@ -119,23 +119,39 @@ public class JogoController {
             System.out.println("\n--- " + h.getNome().toUpperCase() + " ---");
             System.out.println(resumo(h));
             System.out.println("1) Status  2) Inventário  3) Usar/equipar item  4) Comprar item  5) Aprender magia");
-            System.out.println("6) Descansar  7) Ressuscitar  8) Batalhar  9) Renomear  10) Remover herói  0) Voltar");
+            System.out.println("6) Descansar  7) Ressuscitar  8) Batalhar  9) Renomear  10) Remover herói  11) Descartar item  0) Voltar");
             switch (lerInt("Opção: ")) {
                 case 1: mostrarStatus(h); break;
                 case 2: mostrarInventario(h); break;
-                case 3: tentar(() -> System.out.println(h.usarItem(escolher("Item", h.getInventario().getItens())))); break;
+                case 3: tentar(() -> {
+                    auth.exigirDono(h);
+                    System.out.println(h.usarItem(escolher("Item", h.getInventario().getItens())));
+                    herois.persistir();
+                }); break;
                 case 4: tentar(() -> comprar(h)); break;
                 case 5: tentar(() -> aprender(h)); break;
                 case 6: tentar(() -> { loja.descansar(h); System.out.println("Vida e mana restauradas."); }); break;
                 case 7: tentar(() -> System.out.println("Ressuscitado! Custo: " + loja.ressuscitar(h) + " ouro.")); break;
                 case 8: tentar(() -> batalhar(h)); break;
-                case 9: tentar(() -> herois.renomear(h, lerTexto("Novo nome: "))); break;
+                case 9: tentar(() -> {
+                    String antigo = h.getNome();
+                    herois.renomear(h, lerTexto("Novo nome: "));
+                    batalhas.renomearHeroi(antigo, h.getNome());
+                }); break;
                 case 10:
                     if (lerTexto("Digite SIM para remover " + h.getNome() + ": ").equalsIgnoreCase("SIM")) {
-                        tentar(() -> herois.remover(h));
-                        ativo = false;
+                        boolean[] removido = {false};
+                        tentar(() -> { herois.remover(h); removido[0] = true; });
+                        if (removido[0]) ativo = false;
                     }
                     break;
+                case 11: tentar(() -> {
+                    auth.exigirDono(h);
+                    Item item = escolher("Descartar item", h.getInventario().getItens());
+                    h.descartarItem(item);
+                    herois.persistir();
+                    System.out.println("Item descartado: " + item.getNome());
+                }); break;
                 case 0: ativo = false; break;
                 default: System.out.println("Opção inválida.");
             }
@@ -157,7 +173,10 @@ public class JogoController {
         System.out.println("Vida " + h.getVida() + "/" + h.getVidaMax() + " | Mana " + h.getMana() + "/" + h.getManaMax());
         System.out.println("Força " + h.getForca() + " | Int " + h.getInteligencia() + " | Agi " + h.getAgilidade()
                 + " | Defesa " + h.getDefesaTotal() + " | Res. mágica " + h.getResistenciaMagica() + "%");
-        System.out.println("XP " + h.getXp() + "/" + Heroi.xpParaSubir(h.getNivel()) + " | Ouro " + h.getOuro());
+        String textoXp = h.getNivel() >= Heroi.NIVEL_MAXIMO
+                ? "XP " + h.getXp() + " (nível máximo)"
+                : "XP " + h.getXp() + "/" + Heroi.xpParaSubir(h.getNivel());
+        System.out.println(textoXp + " | Ouro " + h.getOuro());
         System.out.println("Arma: " + (h.getArma() == null ? "-" : h.getArma().getNome())
                 + " | Armadura: " + (h.getArmadura() == null ? "-" : h.getArmadura().getNome()));
         System.out.println("Habilidade: " + h.getClasse().getNomeHabilidade() + " (mana " + h.getClasse().getCustoHabilidade() + ")");
@@ -173,6 +192,7 @@ public class JogoController {
     // ---------- Batalha ----------
 
     private void batalhar(Heroi h) throws Exception {
+        h.exigirVivo();
         Inimigo inimigo = escolher("Escolha o inimigo", inimigos.listar());
         Batalha batalha = batalhas.iniciar(h, inimigo);
         int impressas = 0;
@@ -182,8 +202,8 @@ public class JogoController {
                     + " PV, " + h.getMana() + " mana | " + batalha.getInimigo().getNome() + " "
                     + batalha.getInimigo().getVida() + "/" + batalha.getInimigo().getVidaMax() + " PV");
             System.out.println("1) Atacar  2) " + h.getClasse().getNomeHabilidade() + "  3) Magia  4) Item  5) Fugir");
-            int opcao = lerInt("Ação: ");
             try {
+                int opcao = lerNumero("Ação: ");
                 switch (opcao) {
                     case 1: batalha.atacar(); break;
                     case 2: batalha.usarHabilidade(); break;
@@ -192,8 +212,10 @@ public class JogoController {
                     case 5: batalha.fugir(); break;
                     default: System.out.println("Ação inválida.");
                 }
-            } catch (RpgException | NumberFormatException e) {
+            } catch (RpgException e) {
                 System.out.println("Não foi possível: " + e.getMessage() + " (o turno não foi gasto)");
+            } catch (NumberFormatException e) {
+                System.out.println("Não foi possível: informe um número válido. (o turno não foi gasto)");
             }
         }
         imprimirLog(batalha, impressas);
@@ -240,38 +262,48 @@ public class JogoController {
     }
 
     private void menuItensAdmin() {
-        System.out.println("1) Listar  2) Criar arma  3) Criar armadura  4) Criar poção  5) Editar preço  6) Remover");
-        switch (lerInt("Opção: ")) {
-            case 1: itens.listar().forEach(i -> System.out.println(" - " + i)); break;
-            case 2: tentar(() -> System.out.println("Criada: " + itens.criarArma(lerTexto("Nome: "), lerInt("Preço: "),
-                    lerInt("Peso: "), lerInt("Nível mínimo: "), lerInt("Dano: "),
-                    escolher("Tipo", List.of(TipoArma.values())), escolher("Elemento", List.of(Elemento.values()))))); break;
-            case 3: tentar(() -> System.out.println("Criada: " + itens.criarArmadura(lerTexto("Nome: "), lerInt("Preço: "),
-                    lerInt("Peso: "), lerInt("Nível mínimo: "), lerInt("Defesa: "),
-                    lerTexto("Pesada? (s/n): ").equalsIgnoreCase("s")))); break;
-            case 4: tentar(() -> System.out.println("Criada: " + itens.criarPocao(lerTexto("Nome: "), lerInt("Preço: "),
-                    lerInt("Peso: "), lerInt("Nível mínimo: "), lerInt("Cura de vida: "), lerInt("Cura de mana: ")))); break;
-            case 5: tentar(() -> itens.editarPreco(escolher("Item", itens.listar()).getNome(), lerInt("Novo preço: "))); break;
-            case 6: tentar(() -> itens.remover(escolher("Item", itens.listar()).getNome())); break;
-            default: System.out.println("Opção inválida.");
+        boolean ativo = true;
+        while (ativo) {
+            System.out.println("\n--- ITENS (ADMIN) ---");
+            System.out.println("1) Listar  2) Criar arma  3) Criar armadura  4) Criar poção  5) Editar preço  6) Remover  0) Voltar");
+            switch (lerInt("Opção: ")) {
+                case 1: itens.listar().forEach(i -> System.out.println(" - " + i)); break;
+                case 2: tentar(() -> System.out.println("Criada: " + itens.criarArma(lerTexto("Nome: "), lerNumero("Preço: "),
+                        lerNumero("Peso: "), lerNumero("Nível mínimo: "), lerNumero("Dano: "),
+                        escolher("Tipo", List.of(TipoArma.values())), escolher("Elemento", List.of(Elemento.values()))))); break;
+                case 3: tentar(() -> System.out.println("Criada: " + itens.criarArmadura(lerTexto("Nome: "), lerNumero("Preço: "),
+                        lerNumero("Peso: "), lerNumero("Nível mínimo: "), lerNumero("Defesa: "),
+                        lerTexto("Pesada? (s/n): ").equalsIgnoreCase("s")))); break;
+                case 4: tentar(() -> System.out.println("Criada: " + itens.criarPocao(lerTexto("Nome: "), lerNumero("Preço: "),
+                        lerNumero("Peso: "), lerNumero("Nível mínimo: "), lerNumero("Cura de vida: "), lerNumero("Cura de mana: ")))); break;
+                case 5: tentar(() -> itens.editarPreco(escolher("Item", itens.listar()).getNome(), lerNumero("Novo preço: "))); break;
+                case 6: tentar(() -> itens.remover(escolher("Item", itens.listar()).getNome())); break;
+                case 0: ativo = false; break;
+                default: System.out.println("Opção inválida.");
+            }
         }
     }
 
     private void menuInimigosAdmin() {
-        System.out.println("1) Listar  2) Criar inimigo  3) Criar chefe  4) Editar recompensas  5) Remover");
-        switch (lerInt("Opção: ")) {
-            case 1: inimigos.listar().forEach(i -> System.out.println(" - " + i)); break;
-            case 2: tentar(() -> System.out.println("Criado: " + inimigos.criarInimigo(lerTexto("Nome: "), lerInt("Nível: "),
-                    lerInt("Vida: "), lerInt("Força: "), lerInt("Defesa: "), lerInt("XP: "), lerInt("Ouro: "),
-                    escolher("Elemento", List.of(Elemento.values())), lerInt("Resistência mágica (%): ")))); break;
-            case 3: tentar(() -> System.out.println("Criado: " + inimigos.criarChefe(lerTexto("Nome: "), lerInt("Nível: "),
-                    lerInt("Vida: "), lerInt("Força: "), lerInt("Defesa: "), lerInt("XP: "), lerInt("Ouro: "),
-                    escolher("Elemento", List.of(Elemento.values())), lerInt("Resistência mágica (%): "),
-                    lerInt("Dano especial: ")))); break;
-            case 4: tentar(() -> inimigos.editarRecompensas(escolher("Inimigo", inimigos.listar()).getNome(),
-                    lerInt("Novo XP: "), lerInt("Novo ouro: "))); break;
-            case 5: tentar(() -> inimigos.remover(escolher("Inimigo", inimigos.listar()).getNome())); break;
-            default: System.out.println("Opção inválida.");
+        boolean ativo = true;
+        while (ativo) {
+            System.out.println("\n--- INIMIGOS (ADMIN) ---");
+            System.out.println("1) Listar  2) Criar inimigo  3) Criar chefe  4) Editar recompensas  5) Remover  0) Voltar");
+            switch (lerInt("Opção: ")) {
+                case 1: inimigos.listar().forEach(i -> System.out.println(" - " + i)); break;
+                case 2: tentar(() -> System.out.println("Criado: " + inimigos.criarInimigo(lerTexto("Nome: "), lerNumero("Nível: "),
+                        lerNumero("Vida: "), lerNumero("Força: "), lerNumero("Defesa: "), lerNumero("XP: "), lerNumero("Ouro: "),
+                        escolher("Elemento", List.of(Elemento.values())), lerNumero("Resistência mágica (%): ")))); break;
+                case 3: tentar(() -> System.out.println("Criado: " + inimigos.criarChefe(lerTexto("Nome: "), lerNumero("Nível: "),
+                        lerNumero("Vida: "), lerNumero("Força: "), lerNumero("Defesa: "), lerNumero("XP: "), lerNumero("Ouro: "),
+                        escolher("Elemento", List.of(Elemento.values())), lerNumero("Resistência mágica (%): "),
+                        lerNumero("Dano especial: ")))); break;
+                case 4: tentar(() -> inimigos.editarRecompensas(escolher("Inimigo", inimigos.listar()).getNome(),
+                        lerNumero("Novo XP: "), lerNumero("Novo ouro: "))); break;
+                case 5: tentar(() -> inimigos.remover(escolher("Inimigo", inimigos.listar()).getNome())); break;
+                case 0: ativo = false; break;
+                default: System.out.println("Opção inválida.");
+            }
         }
     }
 
@@ -294,7 +326,7 @@ public class JogoController {
         if (opcoes.isEmpty()) throw new OperacaoInvalidaException("Não há opções disponíveis para: " + titulo + ".");
         System.out.println(titulo + ":");
         for (int i = 0; i < opcoes.size(); i++) System.out.println("  " + (i + 1) + ") " + opcoes.get(i));
-        int n = lerInt("Número: ");
+        int n = lerNumero("Número: ");
         if (n < 1 || n > opcoes.size()) throw new DadoInvalidoException("Opção fora da lista.");
         return opcoes.get(n - 1);
     }
@@ -307,6 +339,10 @@ public class JogoController {
             System.exit(0);
         }
         return in.nextLine().trim();
+    }
+
+    private int lerNumero(String pergunta) {
+        return Integer.parseInt(lerTexto(pergunta));
     }
 
     private int lerInt(String pergunta) {

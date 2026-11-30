@@ -2,9 +2,12 @@ package rpg.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import rpg.exception.NivelInsuficienteException;
+import rpg.exception.OperacaoInvalidaException;
 import rpg.exception.RpgException;
 import rpg.model.Batalha;
 import rpg.model.Heroi;
@@ -20,6 +23,7 @@ public class BatalhaService {
     private final HeroiService herois;
     private final HistoricoRepositorio repositorio;
     private final List<RegistroBatalha> historico;
+    private final Set<Batalha> finalizadas = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Random rnd = new Random();
 
     public BatalhaService(AuthService auth, HeroiService herois, HistoricoRepositorio repositorio,
@@ -44,11 +48,35 @@ public class BatalhaService {
 
     /** Grava o resultado no histórico e o estado do herói em arquivo. */
     public RegistroBatalha finalizar(Batalha batalha) throws RpgException {
-        RegistroBatalha registro = batalha.gerarRegistro();
-        historico.add(registro);
-        repositorio.salvar(historico);
-        herois.persistir();
-        return registro;
+        auth.exigirDono(batalha.getHeroi());
+        if (!finalizadas.add(batalha)) {
+            throw new OperacaoInvalidaException("Esta batalha já foi finalizada.");
+        }
+        try {
+            RegistroBatalha registro = batalha.gerarRegistro();
+            historico.add(registro);
+            repositorio.salvar(historico);
+            herois.persistir();
+            return registro;
+        } catch (RpgException e) {
+            finalizadas.remove(batalha);
+            throw e;
+        }
+    }
+
+    /** Atualiza o nome do herói nos registros históricos ao renomeá-lo. */
+    public void renomearHeroi(String nomeAntigo, String nomeNovo) throws RpgException {
+        if (nomeAntigo == null || nomeNovo == null || nomeAntigo.equals(nomeNovo)) return;
+        boolean alterou = false;
+        for (int i = 0; i < historico.size(); i++) {
+            RegistroBatalha r = historico.get(i);
+            if (r.getHeroi().equalsIgnoreCase(nomeAntigo)) {
+                historico.set(i, new RegistroBatalha(r.getData(), nomeNovo, r.getInimigo(), r.getResultado(),
+                        r.getTurnos(), r.getDanoCausado(), r.getDanoSofrido(), r.getXpGanho(), r.getOuroGanho()));
+                alterou = true;
+            }
+        }
+        if (alterou) repositorio.salvar(historico);
     }
 
     public List<RegistroBatalha> getHistorico() { return Collections.unmodifiableList(historico); }
