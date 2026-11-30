@@ -1,5 +1,16 @@
 # RPG de Turnos em Java
 
+**Disciplina:** Linguagem de Programação II, Atividade Unidade 03 (Prof. Jerffeson Gomes Dutra)
+
+| Integrante | Matrícula |
+|---|---|
+| NOME COMPLETO 1 | MATRÍCULA 1 |
+| NOME COMPLETO 2 | MATRÍCULA 2 |
+| NOME COMPLETO 3 | MATRÍCULA 3 |
+| NOME COMPLETO 4 | MATRÍCULA 4 |
+
+**Repositório:** https://github.com/DiogoRogerMSilva/rpg-Java--Game-Lp2U3
+
 Jogo de RPG de console com combate por turnos: raças, classes, itens, magias, loja, chefes, ranking e relatórios.
 Os dados são gravados em arquivos de texto e carregados ao iniciar.
 
@@ -8,6 +19,7 @@ Os dados são gravados em arquivos de texto e carregados ao iniciar.
 Requisitos: **JDK 11 ou superior**.
 
 ```bash
+cd rpg-turnos
 ./compilar.sh     # compila o jogo e os testes
 ./jogar.sh        # inicia o jogo (dados na pasta ./dados)
 ./testar.sh       # roda os testes das regras de negócio
@@ -16,6 +28,7 @@ Requisitos: **JDK 11 ou superior**.
 Sem os scripts (Windows, por exemplo):
 
 ```bash
+cd rpg-turnos
 javac -encoding UTF-8 -d out src/rpg/*.java src/rpg/*/*.java
 java -cp out rpg.Main
 ```
@@ -37,7 +50,7 @@ Qualquer pessoa pode criar uma conta de **JOGADOR** pelo menu inicial.
 | `controller` | Menus de console (`JogoController`) |
 | `util` | `Validador` (validações de tipo de dado) |
 
-Diagramas UML: [`docs/diagrama-classes.md`](docs/diagrama-classes.md) (domínio, camadas e máquina de estados).
+Diagramas UML: [`rpg-turnos/docs/diagrama-classes.md`](rpg-turnos/docs/diagrama-classes.md) (domínio, camadas e máquina de estados).
 
 ## Atendimento aos requisitos
 
@@ -106,12 +119,12 @@ Regras de tipo de dado (nome com 2 a 30 caracteres, senha com mínimo de 6 etc.)
 - `RelatorioService` cruza `BatalhaService` (histórico) e `HeroiService`.
 
 ### f) Exceções
-- **Personalizadas** (15), todas filhas de `RpgException`: `ManaInsuficienteException`, `MagiaEmRecargaException`, `InventarioCheioException`, `NivelInsuficienteException`, `ItemIncompativelException`, `PersonagemMortoException`, `OuroInsuficienteException`, `TransicaoInvalidaException`, `AutenticacaoException`, `AcessoNegadoException`, `OperacaoInvalidaException`, `EntidadeNaoEncontradaException`, `PersistenciaException`, `DadoInvalidoException`.
+- **Personalizadas** (15): a raiz `RpgException` e 14 filhas dela: `ManaInsuficienteException`, `MagiaEmRecargaException`, `InventarioCheioException`, `NivelInsuficienteException`, `ItemIncompativelException`, `PersonagemMortoException`, `OuroInsuficienteException`, `TransicaoInvalidaException`, `AutenticacaoException`, `AcessoNegadoException`, `OperacaoInvalidaException`, `EntidadeNaoEncontradaException`, `PersistenciaException`, `DadoInvalidoException`.
 - **Validação de dados com exceções:** os construtores das entidades usam `Validador` e lançam `DadoInvalidoException`.
 - O `JogoController.tentar(...)` é o ponto único que captura as exceções e mostra a mensagem ao usuário, sem derrubar o programa.
 
 ### g) Diagrama de classes UML
-Em [`docs/diagrama-classes.md`](docs/diagrama-classes.md): todas as classes, relações (herança, composição, agregação, associação, dependência) e multiplicidades.
+Em [`rpg-turnos/docs/diagrama-classes.md`](rpg-turnos/docs/diagrama-classes.md): todas as classes, relações (herança, composição, agregação, associação, dependência) e multiplicidades.
 
 ### h) Persistência em arquivos
 Arquivos em `dados/` (uma entidade por linha, campos separados por `;`):
@@ -205,14 +218,14 @@ As transições ficam em `EstadoBatalha.podeIrPara` e são aplicadas por `Batalh
 19. Persistência e carga automática de todos os dados
 
 ## Testes
-`./testar.sh` executa 24 verificações (`test/rpg/TestesDeRegras.java`) sobre as regras de negócio, as transições de estado e a autenticação.
+`./testar.sh` executa 24 verificações (`rpg-turnos/test/rpg/TestesDeRegras.java`) sobre as regras de negócio, as transições de estado e a autenticação.
 
 ## Estrutura
 ```
+README.md
 rpg-turnos/
 ├─ src/rpg/{model,enums,exception,service,repository,controller,util}, Main.java
 ├─ test/rpg/TestesDeRegras.java
 ├─ docs/diagrama-classes.md
-├─ compilar.sh  jogar.sh  testar.sh
-└─ README.md
+└─ compilar.sh  jogar.sh  testar.sh
 ```
