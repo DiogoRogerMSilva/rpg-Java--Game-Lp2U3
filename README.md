@@ -4,7 +4,7 @@
 
 | Integrante | Matrícula |
 |---|---|
-| NOME COMPLETO 1 | MATRÍCULA 1 |
+| Diogo Roger de Medeiros Silva | 20250041466 |
 | Leonardo Guimarães Castro | 20250049007 |
 | NOME COMPLETO 3 | MATRÍCULA 3 |
 
