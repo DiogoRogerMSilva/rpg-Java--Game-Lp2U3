@@ -5,7 +5,7 @@
 | Integrante | Matrícula |
 |---|---|
 | NOME COMPLETO 1 | MATRÍCULA 1 |
-| NOME COMPLETO 2 | MATRÍCULA 2 |
+| Leonardo Guimarães Castro | 20250049007 |
 | NOME COMPLETO 3 | MATRÍCULA 3 |
 | NOME COMPLETO 4 | MATRÍCULA 4 |
 
