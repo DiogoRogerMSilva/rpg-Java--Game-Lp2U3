@@ -31,16 +31,20 @@ public class ItemRepositorio extends RepositorioArquivo<Item> {
 
     @Override
     protected Item desserializar(String[] c) throws RpgException {
+        if (c.length < 7) throw new PersistenciaException("Número de campos inválido para item.");
         int preco = Integer.parseInt(c[2]);
         int peso = Integer.parseInt(c[3]);
         int nivel = Integer.parseInt(c[4]);
         switch (c[0]) {
             case "Arma":
+                if (c.length != 8) throw new PersistenciaException("Número de campos inválido para arma.");
                 return new Arma(c[1], preco, peso, nivel, Integer.parseInt(c[5]),
                         TipoArma.valueOf(c[6]), Elemento.valueOf(c[7]));
             case "Armadura":
+                if (c.length != 7) throw new PersistenciaException("Número de campos inválido para armadura.");
                 return new Armadura(c[1], preco, peso, nivel, Integer.parseInt(c[5]), Boolean.parseBoolean(c[6]));
             case "Poção":
+                if (c.length != 7) throw new PersistenciaException("Número de campos inválido para poção.");
                 return new Pocao(c[1], preco, peso, nivel, Integer.parseInt(c[5]), Integer.parseInt(c[6]));
             default:
                 throw new PersistenciaException("Tipo de item desconhecido: " + c[0]);

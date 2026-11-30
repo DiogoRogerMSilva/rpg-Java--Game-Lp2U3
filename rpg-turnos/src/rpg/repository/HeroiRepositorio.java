@@ -3,6 +3,7 @@ package rpg.repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import rpg.exception.PersistenciaException;
 import rpg.exception.RpgException;
 import rpg.model.Arma;
 import rpg.model.Armadura;
@@ -45,7 +46,8 @@ public class HeroiRepositorio extends RepositorioArquivo<Heroi> {
     /** Itens que o administrador removeu do catálogo desaparecem do herói ao recarregar. */
     @Override
     protected Heroi desserializar(String[] c) throws RpgException {
-        Usuario dono = usuarios.get(c[1]);
+        if (c.length != 13) throw new PersistenciaException("Número de campos inválido para herói.");
+        Usuario dono = buscarUsuario(c[1]);
         if (dono == null) return null;
         Heroi h = new Heroi(c[0], dono, catalogo.buscarRaca(c[2]), catalogo.criarClasse(c[3]));
         h.restaurarEstado(Integer.parseInt(c[4]), Integer.parseInt(c[5]), Integer.parseInt(c[6]),
@@ -63,5 +65,14 @@ public class HeroiRepositorio extends RepositorioArquivo<Heroi> {
             if (!nome.isEmpty()) h.restaurarMagia(catalogo.buscarMagia(nome));
         }
         return h;
+    }
+
+    private Usuario buscarUsuario(String login) {
+        Usuario u = usuarios.get(login);
+        if (u != null) return u;
+        for (Usuario cand : usuarios.values()) {
+            if (cand.getLogin().equalsIgnoreCase(login)) return cand;
+        }
+        return null;
     }
 }

@@ -37,17 +37,19 @@ public class Main {
             auth.garantirAdminPadrao();
 
             ItemRepositorio itemRepo = new ItemRepositorio(pasta + "/itens.txt");
-            List<Item> itens = itemRepo.existe() ? itemRepo.carregar() : SeedData.itensPadrao();
+            boolean itensNovos = !itemRepo.existe();
+            List<Item> itens = itensNovos ? SeedData.itensPadrao() : itemRepo.carregar();
             ItemService itemService = new ItemService(itemRepo, itens, auth);
-            itemService.persistir();
+            if (itensNovos) itemService.persistir();
 
             InimigoRepositorio inimigoRepo = new InimigoRepositorio(pasta + "/inimigos.txt");
-            List<Inimigo> inimigos = inimigoRepo.existe() ? inimigoRepo.carregar() : SeedData.inimigosPadrao();
+            boolean inimigosNovos = !inimigoRepo.existe();
+            List<Inimigo> inimigos = inimigosNovos ? SeedData.inimigosPadrao() : inimigoRepo.carregar();
             InimigoService inimigoService = new InimigoService(inimigoRepo, inimigos, auth);
-            inimigoService.persistir();
+            if (inimigosNovos) inimigoService.persistir();
 
             Map<String, Usuario> mapaUsuarios = new HashMap<>();
-            for (Usuario u : usuarioRepo.carregar()) mapaUsuarios.put(u.getLogin(), u);
+            for (Usuario u : usuarios) mapaUsuarios.put(u.getLogin(), u);
             Map<String, Item> mapaItens = new HashMap<>();
             for (Item i : itemService.listar()) mapaItens.put(i.getNome(), i);
 

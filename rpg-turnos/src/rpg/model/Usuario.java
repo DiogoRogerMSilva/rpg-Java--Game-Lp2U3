@@ -36,7 +36,14 @@ public class Usuario {
     }
 
     /** Recria um usuário já salvo em arquivo. */
-    public static Usuario carregar(String login, String senhaHash, String salt, Perfil perfil) {
+    public static Usuario carregar(String login, String senhaHash, String salt, Perfil perfil)
+            throws DadoInvalidoException {
+        if (login == null || !login.matches("[A-Za-z0-9_]{3,20}")) {
+            throw new DadoInvalidoException("Login salvo inválido.");
+        }
+        if (senhaHash == null || senhaHash.isEmpty() || salt == null || salt.isEmpty() || perfil == null) {
+            throw new DadoInvalidoException("Dados de usuário corrompidos.");
+        }
         return new Usuario(login, senhaHash, salt, perfil);
     }
 

@@ -17,6 +17,16 @@ public class RegistroBatalha {
 
     public RegistroBatalha(LocalDateTime data, String heroi, String inimigo, EstadoBatalha resultado,
                            int turnos, int danoCausado, int danoSofrido, int xpGanho, int ouroGanho) {
+        if (data == null || resultado == null || !resultado.isFinal()) {
+            throw new IllegalArgumentException("Data e resultado final são obrigatórios.");
+        }
+        if (heroi == null || heroi.isBlank() || heroi.contains(";")
+                || inimigo == null || inimigo.isBlank() || inimigo.contains(";")) {
+            throw new IllegalArgumentException("Nomes de herói e inimigo inválidos.");
+        }
+        if (turnos < 1 || danoCausado < 0 || danoSofrido < 0 || xpGanho < 0 || ouroGanho < 0) {
+            throw new IllegalArgumentException("Contadores da batalha inválidos.");
+        }
         this.data = data;
         this.heroi = heroi;
         this.inimigo = inimigo;

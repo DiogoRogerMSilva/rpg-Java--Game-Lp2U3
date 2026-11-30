@@ -21,6 +21,7 @@ public class InimigoRepositorio extends RepositorioArquivo<Inimigo> {
 
     @Override
     protected Inimigo desserializar(String[] c) throws RpgException {
+        if (c.length < 10) throw new PersistenciaException("Número de campos inválido para inimigo.");
         int nivel = Integer.parseInt(c[2]);
         int vida = Integer.parseInt(c[3]);
         int forca = Integer.parseInt(c[4]);
@@ -31,8 +32,10 @@ public class InimigoRepositorio extends RepositorioArquivo<Inimigo> {
         int res = Integer.parseInt(c[9]);
         switch (c[0]) {
             case "Inimigo":
+                if (c.length != 10) throw new PersistenciaException("Número de campos inválido para inimigo.");
                 return new Inimigo(c[1], nivel, vida, forca, defesa, xp, ouro, el, res);
             case "Chefe":
+                if (c.length != 11) throw new PersistenciaException("Número de campos inválido para chefe.");
                 return new Chefe(c[1], nivel, vida, forca, defesa, xp, ouro, el, res, Integer.parseInt(c[10]));
             default:
                 throw new PersistenciaException("Tipo de inimigo desconhecido: " + c[0]);

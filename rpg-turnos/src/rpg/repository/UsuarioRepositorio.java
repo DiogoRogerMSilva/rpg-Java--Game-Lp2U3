@@ -1,6 +1,8 @@
 package rpg.repository;
 
 import rpg.enums.Perfil;
+import rpg.exception.PersistenciaException;
+import rpg.exception.RpgException;
 import rpg.model.Usuario;
 
 public class UsuarioRepositorio extends RepositorioArquivo<Usuario> {
@@ -12,7 +14,8 @@ public class UsuarioRepositorio extends RepositorioArquivo<Usuario> {
     }
 
     @Override
-    protected Usuario desserializar(String[] c) {
+    protected Usuario desserializar(String[] c) throws RpgException {
+        if (c.length != 4) throw new PersistenciaException("Número de campos inválido para usuário.");
         return Usuario.carregar(c[0], c[1], c[2], Perfil.valueOf(c[3]));
     }
 }
