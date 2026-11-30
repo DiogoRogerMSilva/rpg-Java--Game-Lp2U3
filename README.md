@@ -7,7 +7,6 @@
 | NOME COMPLETO 1 | MATRÍCULA 1 |
 | Leonardo Guimarães Castro | 20250049007 |
 | NOME COMPLETO 3 | MATRÍCULA 3 |
-| NOME COMPLETO 4 | MATRÍCULA 4 |
 
 **Repositório:** https://github.com/DiogoRogerMSilva/rpg-Java--Game-Lp2U3
 
