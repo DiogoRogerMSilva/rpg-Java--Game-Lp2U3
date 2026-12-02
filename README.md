@@ -85,7 +85,7 @@ Regras de tipo de dado (nome com 2 a 30 caracteres, senha com mínimo de 6 etc.)
 10. Não é possível fugir de chefes; nos demais a chance depende da agilidade (`Batalha.fugir`).
 11. O chefe entra em fúria com menos de 30% de vida, uma única vez (`Chefe.executarTurno`).
 12. Compra exige ouro e espaço; se não couber, o ouro é devolvido (`LojaService.comprar`).
-13. Magia exige nível mínimo, ouro e não pode ser aprendida duas vezes (`LojaService.aprenderMagia`).
+13. Magia exige nível mínimo, ouro e não pode ser aprendida duas vezes (`LojaService.aprenderMagia`). Só a magia inicial da classe (Bola de Fogo do Mago, Luz Sagrada do Clérigo) vem de graça na criação; qualquer outra classe paga por ela na loja (`HeroiService.criar`).
 14. Poção sem efeito útil não é gasta (`Pocao.usar`).
 15. O herói só enfrenta inimigos de até 3 níveis acima (`BatalhaService.iniciar`).
 16. Derrota custa 25% do ouro (`Heroi.aplicarPenalidadeDerrota`).
@@ -183,7 +183,7 @@ As transições ficam em `EstadoBatalha.podeIrPara` e são aplicadas por `Batalh
 - *Impacto:* o herói sobe de nível instantaneamente, a economia perde sentido e o ranking fica injusto.
 - *Mitigação:* limites de recompensa por nível no cadastro, validação de coerência entre nível e atributos e auditoria de alterações do administrador.
 
-### l) Funcionalidades (27, sendo 19 além do CRUD básico)
+### l) Funcionalidades (28, sendo 20 além do CRUD básico)
 
 **CRUD básico (8)**
 1. Cadastrar usuário (conta de jogador)
@@ -214,10 +214,11 @@ As transições ficam em `EstadoBatalha.podeIrPara` e são aplicadas por `Batalh
 16. Ranking de heróis
 17. Relatório de desempenho do herói (vitórias, derrotas, dano, XP e ouro)
 18. Relatório geral (ADMIN)
-19. Persistência e carga automática de todos os dados
+19. Descartar item do inventário (desequipa se estiver em uso)
+20. Persistência e carga automática de todos os dados
 
 ## Testes
-`./testar.sh` executa 24 verificações (`rpg-turnos/test/rpg/TestesDeRegras.java`) sobre as regras de negócio, as transições de estado e a autenticação.
+`./testar.sh` executa 38 verificações (`rpg-turnos/test/rpg/TestesDeRegras.java`) sobre as regras de negócio, as transições de estado e a autenticação.
 
 ## Estrutura
 ```

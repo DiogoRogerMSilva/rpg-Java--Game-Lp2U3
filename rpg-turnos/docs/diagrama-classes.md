@@ -48,6 +48,7 @@ classDiagram
         -int xp
         -int ouro
         -Map~String,Integer~ recargas
+        -Set~String~ recemLancadas
         +calcularDanoAtaque() int
         +usarHabilidadeDeClasse(Personagem alvo) String
         +lancarMagia(Magia magia, Personagem alvo) String
@@ -59,9 +60,11 @@ classDiagram
         ~equiparArma(Arma arma)
         ~equiparArmadura(Armadura armadura)
         +aprenderMagia(Magia magia)
+        +descartarItem(Item item)
         +descansar()
         +ressuscitar() int
         +passarTurno()
+        +limparRecargas()
     }
 
     class Inimigo {
@@ -357,8 +360,10 @@ classDiagram
     }
     class BatalhaService {
         -Random rnd
+        -Set~Batalha~ finalizadas
         +iniciar(Heroi heroi, Inimigo modelo) Batalha
         +finalizar(Batalha batalha) RegistroBatalha
+        +renomearHeroi(String nomeAntigo, String nomeNovo)
         +getHistorico() List~RegistroBatalha~
     }
     class RelatorioService {
