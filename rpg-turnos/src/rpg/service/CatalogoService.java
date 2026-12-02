@@ -27,8 +27,8 @@ public class CatalogoService {
             racas.add(new Raca("Anão", 20, 0, 3, 0, 0, 10));
             racas.add(new Raca("Orc", 25, 0, 5, 0, 1, 0));
 
-            magias.add(new Magia("Bola de Fogo", 12, 25, Elemento.FOGO, 1, 1, 0));
-            magias.add(new Magia("Luz Sagrada", 14, 28, Elemento.SAGRADO, 1, 1, 0));
+            magias.add(new Magia("Bola de Fogo", 12, 25, Elemento.FOGO, 1, 1, 40));
+            magias.add(new Magia("Luz Sagrada", 14, 28, Elemento.SAGRADO, 1, 1, 40));
             magias.add(new Magia("Lança de Gelo", 10, 22, Elemento.GELO, 1, 1, 60));
             magias.add(new Magia("Tempestade de Gelo", 25, 50, Elemento.GELO, 3, 5, 200));
             magias.add(new Magia("Julgamento", 30, 60, Elemento.SAGRADO, 3, 6, 250));

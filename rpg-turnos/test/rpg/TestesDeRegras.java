@@ -296,6 +296,20 @@ public class TestesDeRegras {
                         && hist.get(0).getHeroi().equals("Arthur");
             }).ok());
 
+            verifica("R19 magia inicial é grátis só na criação; na loja custa ouro", ((Codigo2) () -> {
+                AuthService auth = new AuthService(new UsuarioRepositorio(tempDir.resolve("u19.txt").toString()), new ArrayList<>());
+                auth.cadastrar("jogador19", "senha123");
+                auth.login("jogador19", "senha123");
+                HeroiService hs = new HeroiService(new HeroiRepositorio(tempDir.resolve("h19.txt").toString()), new ArrayList<>(), auth, cat);
+                ItemService is = new ItemService(new ItemRepositorio(tempDir.resolve("i19.txt").toString()), new ArrayList<>(), auth);
+                LojaService loja = new LojaService(auth, hs, is, cat);
+                Heroi mago = hs.criar("Merlin", "Humano", "Mago");
+                Heroi guerreiro = hs.criar("Conan", "Humano", "Guerreiro");
+                loja.aprenderMagia(guerreiro, "Bola de Fogo");
+                return mago.getOuro() == 100 && mago.getMagias().contains(cat.buscarMagia("Bola de Fogo"))
+                        && guerreiro.getOuro() == 60;
+            }).ok());
+
             espera("P2  arquivo de herói com colunas faltando lança PersistenciaException", PersistenciaException.class, () -> {
                 Path corrompido = tempDir.resolve("corrompido.txt");
                 Usuario u = Usuario.novo("zeca", "senha123", Perfil.JOGADOR);
